@@ -50,7 +50,7 @@ func (s *Server) ListNetworks(context.Context, *proto.ListNetworksRequest) (*pro
 
 	routesMap := routeMgr.GetClientRoutesWithNetID()
 	routeSelector := routeMgr.GetRouteSelector()
-	appliedPeers := appliedByNetID(routeMgr.GetActiveClientRoutes(), s.statusRecorder)
+	appliedNetworks := appliedByNetID(routeMgr.GetActiveClientRoutes(), s.statusRecorder)
 
 	v6ExitMerged := route.V6ExitMergeSet(routesMap)
 
@@ -102,26 +102,34 @@ func (s *Server) ListNetworks(context.Context, *proto.ListNetworksRequest) (*pro
 		for _, extra := range route.extraNetworks {
 			rangeStr += ", " + extra.String()
 		}
-		routingPeer, applied := appliedPeers[route.NetID]
+		applied, ok := appliedNetworks[route.NetID]
+		// The split tunnel rewrite gives the applied route its own domains,
+		// distinct from the ones the server offered; fall back to the
+		// server's domains when the network isn't applied, or applies
+		// unchanged (no rewrite happened, e.g. a plain domain resource).
+		domains := route.Domains
+		if len(applied.Domains) > 0 {
+			domains = applied.Domains
+		}
 		pbRoute := &proto.Network{
 			ID:          string(route.NetID),
 			Range:       rangeStr,
-			Domains:     route.Domains.ToSafeStringList(),
+			Domains:     domains.ToSafeStringList(),
 			ResolvedIPs: map[string]*proto.IPList{},
 			Selected:    route.Selected,
 			// Always set, even when false: applied is optional so the UI can
 			// tell an old daemon (field absent) apart from a new one reporting
 			// "not applied". A bare `applied` would omit the field on false.
-			Applied:     &applied,
-			RoutingPeer: routingPeer,
+			Applied:     &ok,
+			RoutingPeer: applied.Peer,
 		}
 
 		// Group resolved IPs by their parent domain
 		domainMap := map[domain.Domain][]string{}
 
 		for resolvedDomain, info := range resolvedDomains {
-			// Check if this resolved domain's parent is in our route's domains
-			if slices.Contains(route.Domains, info.ParentDomain) {
+			// Check if this resolved domain's parent is in the route's applied domains
+			if slices.Contains(domains, info.ParentDomain) {
 				ips := make([]string, 0, len(info.Prefixes))
 				for _, prefix := range info.Prefixes {
 					ips = append(ips, prefix.Addr().String())
@@ -241,17 +249,27 @@ func toNetIDs(routes []string) []route.NetID {
 	return netIDs
 }
 
-// appliedByNetID maps each active network to the FQDN of the peer carrying it.
-// A route's peer only counts as carrying it when the peer is connected and has
-// this specific route in its state, not merely known to the recorder — an HA
-// sibling that lost the route stays known but is not the carrier.
+// appliedNetwork is what appliedByNetID reports for one applied network: the
+// FQDN of the peer carrying it, and the domains of the route that peer is
+// actually carrying — which, after a split tunnel rewrite, can differ from
+// the domains the server originally offered for that network.
+type appliedNetwork struct {
+	Peer    string
+	Domains domain.List
+}
+
+// appliedByNetID maps each active network to the peer carrying it and the
+// domains of the route that peer carries. A route's peer only counts as
+// carrying it when the peer is connected and has this specific route in its
+// state, not merely known to the recorder — an HA sibling that lost the
+// route stays known but is not the carrier.
 // A network missing from the result is selected at most, not applied.
-func appliedByNetID(active route.HAMap, recorder *peer.Status) map[route.NetID]string {
-	out := make(map[route.NetID]string, len(active))
+func appliedByNetID(active route.HAMap, recorder *peer.Status) map[route.NetID]appliedNetwork {
+	out := make(map[route.NetID]appliedNetwork, len(active))
 	for id, routes := range active {
 		for _, r := range routes {
 			if st, ok := recorder.IsRouteCarrier(r); ok {
-				out[id.NetID()] = st.FQDN
+				out[id.NetID()] = appliedNetwork{Peer: st.FQDN, Domains: r.Domains}
 				break
 			}
 		}

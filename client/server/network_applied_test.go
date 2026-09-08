@@ -34,7 +34,43 @@ func TestAppliedByNetIDReportsCarryingPeer(t *testing.T) {
 
 	got := appliedByNetID(route.HAMap{r.GetHAUniqueID(): []*route.Route{r}}, recorder)
 
-	require.Equal(t, map[route.NetID]string{"corp-domains": "vpn-me.netbird.cloud"}, got)
+	require.Equal(t, map[route.NetID]appliedNetwork{
+		"corp-domains": {Peer: "vpn-me.netbird.cloud", Domains: domain.List{"gitlab.example.com"}},
+	}, got)
+}
+
+// A route rewritten by the split tunnel (route/route.go's Network becomes a
+// placeholder, the real destinations live in Domains) must report those
+// rewritten domains, not the domains the server originally offered for the
+// network — appliedByNetID reads them straight off the carrying route.
+func TestAppliedByNetIDReportsRewrittenDomains(t *testing.T) {
+	const peerKey = "peerA"
+
+	recorder := peer.NewRecorder("https://mgm")
+	require.NoError(t, recorder.AddPeer(peerKey, "vpn-me.netbird.cloud", "100.64.0.1", ""))
+	require.NoError(t, recorder.UpdatePeerState(peer.State{
+		PubKey:     peerKey,
+		ConnStatus: peer.StatusConnected,
+	}))
+
+	// A split tunnel rewrite: NetID matches the exit node the server offered,
+	// but Network/NetworkType/Domains describe the rewritten domain route.
+	r := &route.Route{
+		ID:          "r1",
+		NetID:       "exit",
+		Peer:        peerKey,
+		Network:     netip.Prefix{},
+		Domains:     domain.List{"corp.example.com", "wiki.example.com"},
+		NetworkType: route.DomainNetwork,
+		Enabled:     true,
+	}
+	require.NoError(t, recorder.AddPeerStateRoute(peerKey, r.NetString(), r.GetResourceID()))
+
+	got := appliedByNetID(route.HAMap{r.GetHAUniqueID(): []*route.Route{r}}, recorder)
+
+	require.Equal(t, map[route.NetID]appliedNetwork{
+		"exit": {Peer: "vpn-me.netbird.cloud", Domains: domain.List{"corp.example.com", "wiki.example.com"}},
+	}, got)
 }
 
 // TestAppliedByNetIDPrefersConnectedHAPeer covers an HA group where the first
@@ -85,7 +121,7 @@ func TestAppliedByNetIDPrefersConnectedHAPeer(t *testing.T) {
 	active := route.HAMap{rDisconnected.GetHAUniqueID(): []*route.Route{rDisconnected, rCarrying}}
 	got := appliedByNetID(active, recorder)
 
-	require.Equal(t, map[route.NetID]string{"ha-net": "active.netbird.cloud"}, got)
+	require.Equal(t, map[route.NetID]appliedNetwork{"ha-net": {Peer: "active.netbird.cloud"}}, got)
 }
 
 func TestAppliedByNetIDSkipsUnknownPeer(t *testing.T) {
