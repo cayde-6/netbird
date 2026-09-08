@@ -206,6 +206,27 @@ func TestTunnelStateFromNetworks(t *testing.T) {
 			want: tunnelState{Mode: tunnelModeFull, Peer: "vpn-me", ExitNodeID: "Exit Node ME", Networks: 1},
 		},
 		{
+			// A default-route Range only describes what the server offered as
+			// an exit node; a split tunnel rewrites that offer into routes
+			// scoped to specific domains, so a network with non-empty Domains
+			// is not carrying all traffic even though its Range is 0.0.0.0/0.
+			name: "default range with domains is split, not full",
+			networks: []services.Network{
+				{
+					ID:          "Exit Node ME",
+					Range:       "0.0.0.0/0",
+					Selected:    true,
+					Applied:     true,
+					RoutingPeer: "vpn-me",
+					Domains:     []string{"gitlab.example.com"},
+					ResolvedIPs: map[string][]string{
+						"gitlab.example.com": {"10.0.0.1", "10.0.0.2"},
+					},
+				},
+			},
+			want: tunnelState{Mode: tunnelModeSplit, Peer: "vpn-me", Networks: 1, IPs: 2},
+		},
+		{
 			// "all peers match" must not degenerate into "first non-empty peer
 			// matches": a later empty RoutingPeer has to break consistency too.
 			name: "split tunnel peer consistency: first peer set, second empty",

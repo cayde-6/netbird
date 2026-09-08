@@ -54,7 +54,11 @@ func tunnelStateFromNetworks(networks []services.Network) tunnelState {
 				ips[ip] = struct{}{}
 			}
 		}
-		if rangeIsDefaultRoute(n.Range) {
+		// Range describes what the server offered, not what is actually
+		// routed: a split tunnel rewrites a 0.0.0.0/0 offer into a route
+		// scoped to specific domains, so a default-route Range with
+		// non-empty Domains still carries only that traffic, not everything.
+		if rangeIsDefaultRoute(n.Range) && len(n.Domains) == 0 {
 			// A full tunnel is defined by its exit node, not by whichever
 			// network happened to come first; the last one wins, same as ExitNodeID.
 			st.Mode = tunnelModeFull
