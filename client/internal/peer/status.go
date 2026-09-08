@@ -330,6 +330,30 @@ func (d *Status) GetPeer(peerPubKey string) (State, error) {
 	return state, nil
 }
 
+// IsRouteCarrier reports whether the peer that owns route r is the one
+// actively carrying it: the peer must be Connected, and r must be present in
+// that peer's recorded routes — an HA sibling that lost the route stays
+// known to the recorder but is not the carrier. On success it returns the
+// peer's state, so callers that also need e.g. its FQDN don't have to look
+// the peer up a second time.
+func (d *Status) IsRouteCarrier(r *route.Route) (State, bool) {
+	st, err := d.GetPeer(r.Peer)
+	if err != nil {
+		return State{}, false
+	}
+	if st.ConnStatus != StatusConnected {
+		return State{}, false
+	}
+	// Peer routes are recorded under handler.String() (client.go), which is
+	// the domain list for dynamic routes and the prefix for static ones.
+	// NetString() returns exactly that; r.Network is a placeholder for
+	// domain routes and would never match.
+	if _, hasRoute := st.GetRoutes()[r.NetString()]; !hasRoute {
+		return State{}, false
+	}
+	return st, true
+}
+
 func (d *Status) PeerByIP(ip string) (string, bool) {
 	d.mux.RLock()
 	defer d.mux.RUnlock()

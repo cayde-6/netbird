@@ -3,12 +3,16 @@ package peer
 import (
 	"context"
 	"errors"
+	"net/netip"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/netbirdio/netbird/route"
+	"github.com/netbirdio/netbird/shared/management/domain"
 )
 
 func TestAddPeer(t *testing.T) {
@@ -40,6 +44,55 @@ func TestGetPeer(t *testing.T) {
 
 	_, err = status.GetPeer("non_existing_key")
 	assert.Error(t, err, "should return error when peer doesn't exist")
+}
+
+func TestIsRouteCarrier(t *testing.T) {
+	// A dynamic (domain) route: Network is only a placeholder for domain
+	// routes (see the routingPeer doc in client/proto/daemon.proto and
+	// NetString's own comment) — the real key peer state routes are recorded
+	// under is the domain list, not this prefix. This is exactly the shape
+	// that broke when the carrier predicate was duplicated instead of shared.
+	r := &route.Route{
+		Peer:        "peer-a",
+		Network:     netip.MustParsePrefix("192.0.2.0/32"),
+		NetworkType: route.DomainNetwork,
+		Domains:     domain.List{"example.com"},
+	}
+
+	t.Run("peer unknown to the recorder", func(t *testing.T) {
+		status := NewRecorder("https://mgm")
+		_, ok := status.IsRouteCarrier(r)
+		assert.False(t, ok, "an unknown peer cannot carry a route")
+	})
+
+	t.Run("peer known but not connected", func(t *testing.T) {
+		status := NewRecorder("https://mgm")
+		require.NoError(t, status.AddPeer("peer-a", "peer-a.netbird", "100.64.0.1", ""))
+		// AddPeer leaves ConnStatus at its zero value, StatusIdle.
+		_, ok := status.IsRouteCarrier(r)
+		assert.False(t, ok, "an idle peer is not a carrier even if it later gets the route")
+	})
+
+	t.Run("peer connected but route not registered", func(t *testing.T) {
+		status := NewRecorder("https://mgm")
+		require.NoError(t, status.AddPeer("peer-a", "peer-a.netbird", "100.64.0.1", ""))
+		require.NoError(t, status.UpdatePeerState(State{PubKey: "peer-a", ConnStatus: StatusConnected, ConnStatusUpdate: time.Now()}))
+		_, ok := status.IsRouteCarrier(r)
+		assert.False(t, ok, "connected alone isn't enough without the route in the peer's recorded state")
+	})
+
+	t.Run("peer connected and carrying the route", func(t *testing.T) {
+		status := NewRecorder("https://mgm")
+		require.NoError(t, status.AddPeer("peer-a", "peer-a.netbird", "100.64.0.1", ""))
+		require.NoError(t, status.UpdatePeerState(State{PubKey: "peer-a", ConnStatus: StatusConnected, ConnStatusUpdate: time.Now()}))
+		// r.NetString() is what client.go records the route under; for a
+		// domain route that's the domain list, not r.Network.
+		require.NoError(t, status.AddPeerStateRoute("peer-a", r.NetString(), route.ResID("res-1")))
+
+		st, ok := status.IsRouteCarrier(r)
+		assert.True(t, ok, "a connected peer carrying the exact route must be reported as the carrier")
+		assert.Equal(t, "peer-a.netbird", st.FQDN, "the returned state is the matched peer's, so callers get its FQDN without a second lookup")
+	})
 }
 
 func TestUpdatePeerState(t *testing.T) {

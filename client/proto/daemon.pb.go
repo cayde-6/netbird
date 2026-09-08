@@ -2622,12 +2622,22 @@ func (x *IPList) GetIps() []string {
 }
 
 type Network struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ID            string                 `protobuf:"bytes,1,opt,name=ID,proto3" json:"ID,omitempty"`
-	Range         string                 `protobuf:"bytes,2,opt,name=range,proto3" json:"range,omitempty"`
-	Selected      bool                   `protobuf:"varint,3,opt,name=selected,proto3" json:"selected,omitempty"`
-	Domains       []string               `protobuf:"bytes,4,rep,name=domains,proto3" json:"domains,omitempty"`
-	ResolvedIPs   map[string]*IPList     `protobuf:"bytes,5,rep,name=resolvedIPs,proto3" json:"resolvedIPs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	ID    string                 `protobuf:"bytes,1,opt,name=ID,proto3" json:"ID,omitempty"`
+	Range string                 `protobuf:"bytes,2,opt,name=range,proto3" json:"range,omitempty"`
+	// selected is user intent: the network is chosen, which does not mean its
+	// route reached the system routing table.
+	Selected    bool               `protobuf:"varint,3,opt,name=selected,proto3" json:"selected,omitempty"`
+	Domains     []string           `protobuf:"bytes,4,rep,name=domains,proto3" json:"domains,omitempty"`
+	ResolvedIPs map[string]*IPList `protobuf:"bytes,5,rep,name=resolvedIPs,proto3" json:"resolvedIPs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// applied reports that the route is installed and carried by a connected peer.
+	// Optional so the UI can tell "the daemon didn't report this field" (an old
+	// daemon) apart from "not applied" (a new daemon reporting false).
+	Applied *bool `protobuf:"varint,6,opt,name=applied,proto3,oneof" json:"applied,omitempty"`
+	// routingPeer is the FQDN of the peer currently carrying the route. It may
+	// be empty even when applied is true if the peer has no known FQDN; use
+	// applied, not this field, to tell whether the route is applied.
+	RoutingPeer   string `protobuf:"bytes,7,opt,name=routingPeer,proto3" json:"routingPeer,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2695,6 +2705,20 @@ func (x *Network) GetResolvedIPs() map[string]*IPList {
 		return x.ResolvedIPs
 	}
 	return nil
+}
+
+func (x *Network) GetApplied() bool {
+	if x != nil && x.Applied != nil {
+		return *x.Applied
+	}
+	return false
+}
+
+func (x *Network) GetRoutingPeer() string {
+	if x != nil {
+		return x.RoutingPeer
+	}
+	return ""
 }
 
 // ForwardingRules
@@ -7455,16 +7479,20 @@ const file_daemon_proto_rawDesc = "" +
 	"\x03all\x18\x03 \x01(\bR\x03all\"\x18\n" +
 	"\x16SelectNetworksResponse\"\x1a\n" +
 	"\x06IPList\x12\x10\n" +
-	"\x03ips\x18\x01 \x03(\tR\x03ips\"\xf9\x01\n" +
+	"\x03ips\x18\x01 \x03(\tR\x03ips\"\xc6\x02\n" +
 	"\aNetwork\x12\x0e\n" +
 	"\x02ID\x18\x01 \x01(\tR\x02ID\x12\x14\n" +
 	"\x05range\x18\x02 \x01(\tR\x05range\x12\x1a\n" +
 	"\bselected\x18\x03 \x01(\bR\bselected\x12\x18\n" +
 	"\adomains\x18\x04 \x03(\tR\adomains\x12B\n" +
-	"\vresolvedIPs\x18\x05 \x03(\v2 .daemon.Network.ResolvedIPsEntryR\vresolvedIPs\x1aN\n" +
+	"\vresolvedIPs\x18\x05 \x03(\v2 .daemon.Network.ResolvedIPsEntryR\vresolvedIPs\x12\x1d\n" +
+	"\aapplied\x18\x06 \x01(\bH\x00R\aapplied\x88\x01\x01\x12 \n" +
+	"\vroutingPeer\x18\a \x01(\tR\vroutingPeer\x1aN\n" +
 	"\x10ResolvedIPsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12$\n" +
-	"\x05value\x18\x02 \x01(\v2\x0e.daemon.IPListR\x05value:\x028\x01\"\x92\x01\n" +
+	"\x05value\x18\x02 \x01(\v2\x0e.daemon.IPListR\x05value:\x028\x01B\n" +
+	"\n" +
+	"\b_applied\"\x92\x01\n" +
 	"\bPortInfo\x12\x14\n" +
 	"\x04port\x18\x01 \x01(\rH\x00R\x04port\x12.\n" +
 	"\x05range\x18\x02 \x01(\v2\x16.daemon.PortInfo.RangeH\x00R\x05range\x1a/\n" +
@@ -8164,6 +8192,7 @@ func file_daemon_proto_init() {
 	file_daemon_proto_msgTypes[1].OneofWrappers = []any{}
 	file_daemon_proto_msgTypes[5].OneofWrappers = []any{}
 	file_daemon_proto_msgTypes[7].OneofWrappers = []any{}
+	file_daemon_proto_msgTypes[27].OneofWrappers = []any{}
 	file_daemon_proto_msgTypes[28].OneofWrappers = []any{
 		(*PortInfo_Port)(nil),
 		(*PortInfo_Range_)(nil),

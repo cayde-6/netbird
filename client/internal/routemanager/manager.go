@@ -552,22 +552,10 @@ func (m *DefaultManager) GetActiveClientRoutes() route.HAMap {
 	out := make(route.HAMap, len(selected))
 	for id, routes := range selected {
 		for _, r := range routes {
-			st, err := recorder.GetPeer(r.Peer)
-			if err != nil {
-				continue
+			if _, ok := recorder.IsRouteCarrier(r); ok {
+				out[id] = routes
+				break
 			}
-			if st.ConnStatus != peer.StatusConnected {
-				continue
-			}
-			// Peer routes are recorded under handler.String() (client.go), which is
-			// the domain list for dynamic routes and the prefix for static ones.
-			// NetString() returns exactly that; r.Network is a placeholder for
-			// domain routes and would never match.
-			if _, hasRoute := st.GetRoutes()[r.NetString()]; !hasRoute {
-				continue
-			}
-			out[id] = routes
-			break
 		}
 	}
 	return out

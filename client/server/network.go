@@ -11,6 +11,7 @@ import (
 	"google.golang.org/grpc/codes"
 	gstatus "google.golang.org/grpc/status"
 
+	"github.com/netbirdio/netbird/client/internal/peer"
 	"github.com/netbirdio/netbird/client/proto"
 	"github.com/netbirdio/netbird/route"
 	"github.com/netbirdio/netbird/shared/management/domain"
@@ -49,6 +50,7 @@ func (s *Server) ListNetworks(context.Context, *proto.ListNetworksRequest) (*pro
 
 	routesMap := routeMgr.GetClientRoutesWithNetID()
 	routeSelector := routeMgr.GetRouteSelector()
+	appliedPeers := appliedByNetID(routeMgr.GetActiveClientRoutes(), s.statusRecorder)
 
 	v6ExitMerged := route.V6ExitMergeSet(routesMap)
 
@@ -100,12 +102,18 @@ func (s *Server) ListNetworks(context.Context, *proto.ListNetworksRequest) (*pro
 		for _, extra := range route.extraNetworks {
 			rangeStr += ", " + extra.String()
 		}
+		routingPeer, applied := appliedPeers[route.NetID]
 		pbRoute := &proto.Network{
 			ID:          string(route.NetID),
 			Range:       rangeStr,
 			Domains:     route.Domains.ToSafeStringList(),
 			ResolvedIPs: map[string]*proto.IPList{},
 			Selected:    route.Selected,
+			// Always set, even when false: applied is optional so the UI can
+			// tell an old daemon (field absent) apart from a new one reporting
+			// "not applied". A bare `applied` would omit the field on false.
+			Applied:     &applied,
+			RoutingPeer: routingPeer,
 		}
 
 		// Group resolved IPs by their parent domain
@@ -231,4 +239,22 @@ func toNetIDs(routes []string) []route.NetID {
 		netIDs = append(netIDs, route.NetID(rt))
 	}
 	return netIDs
+}
+
+// appliedByNetID maps each active network to the FQDN of the peer carrying it.
+// A route's peer only counts as carrying it when the peer is connected and has
+// this specific route in its state, not merely known to the recorder — an HA
+// sibling that lost the route stays known but is not the carrier.
+// A network missing from the result is selected at most, not applied.
+func appliedByNetID(active route.HAMap, recorder *peer.Status) map[route.NetID]string {
+	out := make(map[route.NetID]string, len(active))
+	for id, routes := range active {
+		for _, r := range routes {
+			if st, ok := recorder.IsRouteCarrier(r); ok {
+				out[id.NetID()] = st.FQDN
+				break
+			}
+		}
+	}
+	return out
 }

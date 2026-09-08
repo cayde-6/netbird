@@ -543,9 +543,19 @@ message IPList {
 message Network {
   string ID = 1;
   string range = 2;
+  // selected is user intent: the network is chosen, which does not mean its
+  // route reached the system routing table.
   bool selected = 3;
   repeated string domains = 4;
   map<string, IPList> resolvedIPs = 5;
+  // applied reports that the route is installed and carried by a connected peer.
+  // Optional so the UI can tell "the daemon didn't report this field" (an old
+  // daemon) apart from "not applied" (a new daemon reporting false).
+  optional bool applied = 6;
+  // routingPeer is the FQDN of the peer currently carrying the route. It may
+  // be empty even when applied is true if the peer has no known FQDN; use
+  // applied, not this field, to tell whether the route is applied.
+  string routingPeer = 7;
 }
 
 // ForwardingRules
