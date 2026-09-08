@@ -107,6 +107,24 @@
     "tray.menu.quit": {
         "message": "Выйти из NetBird"
     },
+    "tray.tunnel.none": {
+        "message": "Туннель: нет маршрутов"
+    },
+    "tray.tunnel.split": {
+        "message": "Туннель: раздельный — сетей: {networks}, IP: {ips}, через {peer}"
+    },
+    "tray.tunnel.splitNoPeer": {
+        "message": "Туннель: раздельный — сетей: {networks}, IP: {ips}"
+    },
+    "tray.tunnel.full": {
+        "message": "Туннель: весь трафик через {name}"
+    },
+    "tray.menu.tunnelDomains": {
+        "message": "Домены в туннеле"
+    },
+    "tray.tunnel.domainRow": {
+        "message": "{domain} — {ips} IP"
+    },
     "notify.daemonOutdated.title": {
         "message": "Служба NetBird устарела"
     },
@@ -178,6 +196,18 @@
     },
     "notify.mdm.policyApplied.body": {
         "message": "Конфигурация NetBird была обновлена в соответствии с вашей ИТ-политикой."
+    },
+    "notify.tunnel.full": {
+        "message": "Весь трафик идёт через {name}"
+    },
+    "notify.tunnel.split": {
+        "message": "Через NetBird идут только маршрутизируемые адреса"
+    },
+    "notify.tunnel.lost": {
+        "message": "Ни один адрес не идёт через NetBird"
+    },
+    "notify.tunnel.title": {
+        "message": "Маршрутизация NetBird"
     },
     "common.cancel": {
         "message": "Отмена"

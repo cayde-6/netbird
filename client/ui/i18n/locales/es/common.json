@@ -107,6 +107,24 @@
     "tray.menu.quit": {
         "message": "Salir de NetBird"
     },
+    "tray.tunnel.none": {
+        "message": "Túnel: sin rutas"
+    },
+    "tray.tunnel.split": {
+        "message": "Túnel: dividido — {networks} red(es), {ips} IP(s) vía {peer}"
+    },
+    "tray.tunnel.splitNoPeer": {
+        "message": "Túnel: dividido — {networks} red(es), {ips} IP(s)"
+    },
+    "tray.tunnel.full": {
+        "message": "Túnel: todo el tráfico vía {name}"
+    },
+    "tray.menu.tunnelDomains": {
+        "message": "Dominios enrutados"
+    },
+    "tray.tunnel.domainRow": {
+        "message": "{domain} — {ips} IP"
+    },
     "notify.daemonOutdated.title": {
         "message": "El servicio de NetBird está desactualizado"
     },
@@ -178,6 +196,18 @@
     },
     "notify.mdm.policyApplied.body": {
         "message": "Su configuración de NetBird fue actualizada por su política de TI."
+    },
+    "notify.tunnel.full": {
+        "message": "Todo el tráfico ahora pasa por {name}"
+    },
+    "notify.tunnel.split": {
+        "message": "Solo los destinos enrutados pasan por NetBird"
+    },
+    "notify.tunnel.lost": {
+        "message": "Ningún destino se enruta a través de NetBird"
+    },
+    "notify.tunnel.title": {
+        "message": "Enrutamiento de NetBird"
     },
     "common.cancel": {
         "message": "Cancelar"

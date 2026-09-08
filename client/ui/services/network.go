@@ -14,6 +14,13 @@ type Network struct {
 	Selected    bool                `json:"selected"`
 	Domains     []string            `json:"domains"`
 	ResolvedIPs map[string][]string `json:"resolvedIps"`
+	Applied     bool                `json:"applied"`
+	// AppliedKnown reports whether the daemon sent the applied field at all.
+	// False means an old daemon that predates it, not that the route isn't
+	// applied — callers that need to distinguish "not applied" from "unknown"
+	// must check this rather than trust Applied on its own.
+	AppliedKnown bool   `json:"appliedKnown"`
+	RoutingPeer  string `json:"routingPeer"`
 }
 
 // SelectNetworksParams: All targets every available network; Append merges IDs into the existing selection.
@@ -79,10 +86,13 @@ func networkFromProto(n *proto.Network) Network {
 		resolved[k] = append([]string{}, v.GetIps()...)
 	}
 	return Network{
-		ID:          n.GetID(),
-		Range:       n.GetRange(),
-		Selected:    n.GetSelected(),
-		Domains:     append([]string{}, n.GetDomains()...),
-		ResolvedIPs: resolved,
+		ID:           n.GetID(),
+		Range:        n.GetRange(),
+		Selected:     n.GetSelected(),
+		Domains:      append([]string{}, n.GetDomains()...),
+		ResolvedIPs:  resolved,
+		Applied:      n.GetApplied(),
+		AppliedKnown: n.Applied != nil,
+		RoutingPeer:  n.GetRoutingPeer(),
 	}
 }

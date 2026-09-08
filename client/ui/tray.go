@@ -86,6 +86,9 @@ type Tray struct {
 	profileEmailItem   *application.MenuItem
 	settingsItem       *application.MenuItem
 	daemonVersionItem  *application.MenuItem
+	tunnelItem         *application.MenuItem
+	tunnelSubmenu      *application.Menu
+	tunnelSubmenuItem  *application.MenuItem
 
 	updater *trayUpdater
 
@@ -150,6 +153,17 @@ type Tray struct {
 	// the Repaint copy) doesn't contend with status-push readers of statusMu.
 	exitNodesMu sync.Mutex
 	exitNodes   []exitNodeEntry
+	// tunnel and tunnelDomains cache the tray's tunnel-mode row and submenu
+	// source, filled by refreshExitNodes alongside exitNodes and guarded by
+	// the same mutex. tunnelDomains holds data, not rendered strings: a
+	// rendered cache wouldn't survive a language switch, since applyLanguage
+	// repaints from the cache rather than re-fetching.
+	tunnel        tunnelState
+	tunnelDomains []tunnelDomain
+	// tunnelPrimed reports whether tunnel holds a state observed while
+	// connected. Transitions into or out of an unprimed cache are artefacts of
+	// the daemon connection, not routing changes, and must not notify.
+	tunnelPrimed bool
 	// exitNodesRebuildMu serialises the ListNetworks fetch + submenu rebuild +
 	// SetMenu cycle so back-to-back Status pushes can't run it concurrently
 	// with itself.
@@ -340,6 +354,9 @@ func (t *Tray) relayoutMenu() {
 
 	t.exitNodesMu.Lock()
 	exitNodeEntries := append([]exitNodeEntry(nil), t.exitNodes...)
+	tunnel := t.tunnel
+	tunnelPrimed := t.tunnelPrimed
+	tunnelDomains := append([]tunnelDomain(nil), t.tunnelDomains...)
 	t.exitNodesMu.Unlock()
 
 	disableProfiles, disableNetworks := t.featuresDisabled()
@@ -374,6 +391,22 @@ func (t *Tray) relayoutMenu() {
 	if t.exitNodeItem != nil {
 		t.exitNodeItem.SetEnabled(connected && len(exitNodeEntries) > 0 && !disableNetworks)
 	}
+	// The tunnel row and its submenu are hidden together, as one unit: an
+	// unprimed cache (nothing observed yet, or the daemon is too old to send
+	// applied presence — see tunnelPrimed) or networks disabled by MDM policy
+	// both make the row's content meaningless rather than merely stale, so
+	// hiding beats showing a misleading "no routes". disableNetworks must come
+	// from featuresDisabled() here, not from the cache refreshExitNodes wrote:
+	// policy can flip it at runtime while tunnelPrimed stays true and the
+	// cached snapshot goes stale.
+	tunnelHidden := !tunnelPrimed || disableNetworks
+	if t.tunnelItem != nil {
+		t.tunnelItem.SetLabel(t.tunnelRowLabel(tunnel))
+		t.tunnelItem.SetHidden(tunnelHidden)
+	}
+	if t.tunnelSubmenuItem != nil {
+		t.tunnelSubmenuItem.SetHidden(tunnelHidden)
+	}
 	if t.settingsItem != nil {
 		t.settingsItem.SetEnabled(!daemonUnavailable)
 	}
@@ -392,6 +425,7 @@ func (t *Tray) relayoutMenu() {
 	// calls relayoutMenu.
 	t.fillExitNodeSubmenu(exitNodeEntries)
 	t.fillProfileSubmenu()
+	t.fillTunnelSubmenu(tunnelDomains)
 
 	// Single push of the whole tree: on Linux one LayoutUpdated with fresh
 	// container ids; on darwin an NSMenu rebuild against the cached pointer.
@@ -408,6 +442,15 @@ func (t *Tray) buildMenu() *application.Menu {
 	t.statusItem = menu.Add(t.loc.T("tray.status.disconnected")).
 		SetEnabled(statusRowEnabled()).
 		SetBitmap(iconMenuDotIdle)
+
+	t.tunnelItem = menu.Add(t.loc.T("tray.tunnel.none")).SetEnabled(false)
+
+	tunnelDomainsLabel := t.loc.T("tray.menu.tunnelDomains")
+	t.tunnelSubmenu = menu.AddSubmenu(tunnelDomainsLabel)
+	// AddSubmenu returns the child *Menu, so retrieve the parent *MenuItem via
+	// FindByLabel, same as profileSubmenuItem below.
+	t.tunnelSubmenuItem = menu.FindByLabel(tunnelDomainsLabel)
+	t.tunnelSubmenuItem.SetEnabled(false)
 
 	menu.AddSeparator()
 

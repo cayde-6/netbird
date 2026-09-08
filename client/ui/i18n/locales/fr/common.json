@@ -107,6 +107,24 @@
     "tray.menu.quit": {
         "message": "Quitter NetBird"
     },
+    "tray.tunnel.none": {
+        "message": "Tunnel : aucune route"
+    },
+    "tray.tunnel.split": {
+        "message": "Tunnel : partagé — {networks} réseau(x), {ips} IP via {peer}"
+    },
+    "tray.tunnel.splitNoPeer": {
+        "message": "Tunnel : partagé — {networks} réseau(x), {ips} IP"
+    },
+    "tray.tunnel.full": {
+        "message": "Tunnel : tout le trafic via {name}"
+    },
+    "tray.menu.tunnelDomains": {
+        "message": "Domaines routés"
+    },
+    "tray.tunnel.domainRow": {
+        "message": "{domain} — {ips} IP"
+    },
     "notify.daemonOutdated.title": {
         "message": "Le service NetBird est obsolète"
     },
@@ -178,6 +196,18 @@
     },
     "notify.mdm.policyApplied.body": {
         "message": "Votre configuration NetBird a été mise à jour par votre politique informatique."
+    },
+    "notify.tunnel.full": {
+        "message": "Tout le trafic passe désormais par {name}"
+    },
+    "notify.tunnel.split": {
+        "message": "Seules les destinations routées passent par NetBird"
+    },
+    "notify.tunnel.lost": {
+        "message": "Aucune destination n'est routée via NetBird"
+    },
+    "notify.tunnel.title": {
+        "message": "Routage NetBird"
     },
     "common.cancel": {
         "message": "Annuler"

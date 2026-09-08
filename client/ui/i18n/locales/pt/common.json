@@ -107,6 +107,24 @@
     "tray.menu.quit": {
         "message": "Sair do NetBird"
     },
+    "tray.tunnel.none": {
+        "message": "Túnel: sem rotas"
+    },
+    "tray.tunnel.split": {
+        "message": "Túnel: dividido — {networks} rede(s), {ips} IP(s) via {peer}"
+    },
+    "tray.tunnel.splitNoPeer": {
+        "message": "Túnel: dividido — {networks} rede(s), {ips} IP(s)"
+    },
+    "tray.tunnel.full": {
+        "message": "Túnel: todo o tráfego via {name}"
+    },
+    "tray.menu.tunnelDomains": {
+        "message": "Domínios roteados"
+    },
+    "tray.tunnel.domainRow": {
+        "message": "{domain} — {ips} IP"
+    },
     "notify.daemonOutdated.title": {
         "message": "O serviço NetBird está desatualizado"
     },
@@ -178,6 +196,18 @@
     },
     "notify.mdm.policyApplied.body": {
         "message": "A sua configuração do NetBird foi atualizada pela política de TI."
+    },
+    "notify.tunnel.full": {
+        "message": "Todo o tráfego agora passa por {name}"
+    },
+    "notify.tunnel.split": {
+        "message": "Apenas os destinos roteados passam pelo NetBird"
+    },
+    "notify.tunnel.lost": {
+        "message": "Nenhum destino é roteado pelo NetBird"
+    },
+    "notify.tunnel.title": {
+        "message": "Roteamento NetBird"
     },
     "common.cancel": {
         "message": "Cancelar"

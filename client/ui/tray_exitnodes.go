@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"net/netip"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -54,6 +55,13 @@ func (t *Tray) refreshExitNodes() {
 	t.statusMu.Unlock()
 
 	var nodes []exitNodeEntry
+	tunnel := tunnelState{Mode: tunnelModeNone}
+	tunnelDomains := []tunnelDomain{}
+	// primed mirrors whether tunnel below was actually derived from a live
+	// network list, as opposed to the tunnelModeNone zero value used while
+	// disconnected. A transition into or out of an unprimed state is a
+	// daemon-connection artefact, not a routing change, and must not notify.
+	primed := false
 	if connected {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		list, err := t.svc.Networks.List(ctx)
@@ -63,6 +71,13 @@ func (t *Tray) refreshExitNodes() {
 			return
 		}
 		nodes = exitNodesFromNetworks(list)
+		tunnel = tunnelStateFromNetworks(list)
+		tunnelDomains = tunnelDomainRows(list)
+		// A network reported without applied presence means this list came from
+		// a daemon too old to know the field, not that nothing is applied —
+		// treat the whole snapshot as unprimed rather than show a false "no
+		// routes" row.
+		primed = allAppliedKnown(list)
 	}
 
 	log.Infof("tray refreshExitNodes: %d exit node(s)", len(nodes))
@@ -73,12 +88,46 @@ func (t *Tray) refreshExitNodes() {
 	t.exitNodesMu.Lock()
 	changed := !equalExitNodes(nodes, t.exitNodes)
 	t.exitNodes = nodes
+	changed = changed || tunnel != t.tunnel
+	prevTunnel := t.tunnel
+	prevPrimed := t.tunnelPrimed
+	// relayoutMenu now also reads tunnelPrimed to decide whether to hide the
+	// tunnel row (see tray.go), so a primed transition must trigger a repaint
+	// on its own — nodes/tunnel/tunnelDomains staying at their zero values
+	// (e.g. an account with no routable networks) would otherwise leave the
+	// row stuck on whatever visibility the last relayoutMenu call happened to
+	// paint it with.
+	changed = changed || primed != prevPrimed
+	t.tunnel = tunnel
+	t.tunnelPrimed = primed
+	changed = changed || !slices.Equal(tunnelDomains, t.tunnelDomains)
+	t.tunnelDomains = tunnelDomains
 	t.exitNodesMu.Unlock()
 
 	// relayoutMenu repaints from the cached entries, so the old exitNodeItem needs no poking here.
 	if changed {
 		t.relayoutMenu()
 	}
+	// Notify only when both the previous and the new state were observed
+	// while connected: a transition across an unprimed cache is a daemon
+	// hiccup (restart, sleep/wake, profile switch), not a routing change.
+	if !prevPrimed || !primed {
+		return
+	}
+	key := tunnelChangeMessageKey(prevTunnel, tunnel)
+	if key == "" {
+		return
+	}
+	// Sent while still holding exitNodesRebuildMu, on purpose: the lock
+	// serializes concurrent refreshExitNodes calls (Status pushes and
+	// toggleExitNode both trigger it from their own goroutines), so holding
+	// it across the send guarantees toasts arrive in the same order as the
+	// transitions that caused them. Releasing the lock before notifying, or
+	// sending from a goroutine, would let two overlapping calls' sends race
+	// instead of queue — whichever wins the race, not whichever transition
+	// happened first, and the last toast the user sees can end up describing
+	// a state that is no longer current.
+	t.notifyTunnelChange(key, tunnel)
 }
 
 // toggleExitNode uses append=true: append=false would drop the whole current

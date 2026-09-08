@@ -107,6 +107,24 @@
     "tray.menu.quit": {
         "message": "NetBird beenden"
     },
+    "tray.tunnel.none": {
+        "message": "Tunnel: keine Routen"
+    },
+    "tray.tunnel.split": {
+        "message": "Tunnel: geteilt — {networks} Netzwerk(e), {ips} IP(s) über {peer}"
+    },
+    "tray.tunnel.splitNoPeer": {
+        "message": "Tunnel: geteilt — {networks} Netzwerk(e), {ips} IP(s)"
+    },
+    "tray.tunnel.full": {
+        "message": "Tunnel: gesamter Datenverkehr über {name}"
+    },
+    "tray.menu.tunnelDomains": {
+        "message": "Weitergeleitete Domains"
+    },
+    "tray.tunnel.domainRow": {
+        "message": "{domain} — {ips} IP"
+    },
     "notify.daemonOutdated.title": {
         "message": "NetBird-Dienst ist veraltet"
     },
@@ -178,6 +196,18 @@
     },
     "notify.mdm.policyApplied.body": {
         "message": "Ihre NetBird-Konfiguration wurde durch Ihre IT-Richtlinie aktualisiert."
+    },
+    "notify.tunnel.full": {
+        "message": "Der gesamte Datenverkehr läuft jetzt über {name}"
+    },
+    "notify.tunnel.split": {
+        "message": "Nur geroutete Ziele laufen über NetBird"
+    },
+    "notify.tunnel.lost": {
+        "message": "Es werden keine Ziele mehr über NetBird geroutet"
+    },
+    "notify.tunnel.title": {
+        "message": "NetBird-Routing"
     },
     "common.cancel": {
         "message": "Abbrechen"

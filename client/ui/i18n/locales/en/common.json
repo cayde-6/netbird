@@ -143,6 +143,30 @@
         "message": "Quit NetBird",
         "description": "Tray menu item that fully exits the app and removes the tray icon. Keep short."
     },
+    "tray.tunnel.none": {
+        "message": "Tunnel: no routes",
+        "description": "Tray row shown when no network route is installed, so all traffic bypasses NetBird."
+    },
+    "tray.tunnel.split": {
+        "message": "Tunnel: split — {networks} network(s), {ips} IP(s) via {peer}",
+        "description": "Tray row for split tunnelling. {networks}, {ips} and {peer} are placeholders; keep them."
+    },
+    "tray.tunnel.splitNoPeer": {
+        "message": "Tunnel: split — {networks} network(s), {ips} IP(s)",
+        "description": "Tray row for split tunnelling when the applied networks use different peers, so none can be named. {networks} and {ips} are placeholders; keep them."
+    },
+    "tray.tunnel.full": {
+        "message": "Tunnel: all traffic via {name}",
+        "description": "Tray row shown when a default route is installed. {name} is the exit node name; keep it."
+    },
+    "tray.menu.tunnelDomains": {
+        "message": "Routed Domains",
+        "description": "Tray submenu title listing the domains currently routed through the tunnel."
+    },
+    "tray.tunnel.domainRow": {
+        "message": "{domain} — {ips} IP(s)",
+        "description": "Tray submenu row: one routed domain and how many addresses it currently resolves to. {domain} and {ips} are placeholders; keep them."
+    },
     "notify.daemonOutdated.title": {
         "message": "NetBird service is outdated",
         "description": "Title of the OS desktop notification shown when the running daemon is too old for this UI."
@@ -238,6 +262,22 @@
     "notify.mdm.policyApplied.body": {
         "message": "Your NetBird configuration was updated by your IT policy.",
         "description": "Body of the MDM policy-applied notification, telling the user their settings were changed by their organization's device-management policy."
+    },
+    "notify.tunnel.full": {
+        "message": "All traffic now goes through {name}",
+        "description": "Notification when a default route was installed. {name} is the exit node name; keep it."
+    },
+    "notify.tunnel.split": {
+        "message": "Only routed destinations go through NetBird",
+        "description": "Notification when the tunnel changed from carrying all traffic to carrying only some destinations."
+    },
+    "notify.tunnel.lost": {
+        "message": "No destinations are routed through NetBird",
+        "description": "Notification when every route was withdrawn, so nothing goes through the tunnel."
+    },
+    "notify.tunnel.title": {
+        "message": "NetBird routing",
+        "description": "Title of the notification announcing a tunnel mode change. Keep short."
     },
     "common.cancel": {
         "message": "Cancel",

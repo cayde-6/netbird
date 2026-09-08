@@ -107,6 +107,24 @@
     "tray.menu.quit": {
         "message": "NetBird を終了"
     },
+    "tray.tunnel.none": {
+        "message": "トンネル: ルートなし"
+    },
+    "tray.tunnel.split": {
+        "message": "トンネル: 分割 — {networks} ネットワーク、{ips} IP（{peer} 経由）"
+    },
+    "tray.tunnel.splitNoPeer": {
+        "message": "トンネル: 分割 — {networks} ネットワーク、{ips} IP"
+    },
+    "tray.tunnel.full": {
+        "message": "トンネル: すべてのトラフィックが {name} 経由"
+    },
+    "tray.menu.tunnelDomains": {
+        "message": "ルーティングされたドメイン"
+    },
+    "tray.tunnel.domainRow": {
+        "message": "{domain} — {ips} 個の IP"
+    },
     "notify.daemonOutdated.title": {
         "message": "NetBird サービスが古くなっています"
     },
@@ -178,6 +196,18 @@
     },
     "notify.mdm.policyApplied.body": {
         "message": "NetBird の構成が IT ポリシーによって更新されました。"
+    },
+    "notify.tunnel.full": {
+        "message": "すべてのトラフィックが {name} 経由になりました"
+    },
+    "notify.tunnel.split": {
+        "message": "ルーティングされた宛先のみが NetBird を経由します"
+    },
+    "notify.tunnel.lost": {
+        "message": "NetBird を経由する宛先はありません"
+    },
+    "notify.tunnel.title": {
+        "message": "NetBird のルーティング"
     },
     "common.cancel": {
         "message": "キャンセル"

@@ -107,6 +107,24 @@
     "tray.menu.quit": {
         "message": "Esci da NetBird"
     },
+    "tray.tunnel.none": {
+        "message": "Tunnel: nessuna rotta"
+    },
+    "tray.tunnel.split": {
+        "message": "Tunnel: diviso — {networks} rete/i, {ips} IP tramite {peer}"
+    },
+    "tray.tunnel.splitNoPeer": {
+        "message": "Tunnel: diviso — {networks} rete/i, {ips} IP"
+    },
+    "tray.tunnel.full": {
+        "message": "Tunnel: tutto il traffico tramite {name}"
+    },
+    "tray.menu.tunnelDomains": {
+        "message": "Domini instradati"
+    },
+    "tray.tunnel.domainRow": {
+        "message": "{domain} — {ips} IP"
+    },
     "notify.daemonOutdated.title": {
         "message": "Il servizio NetBird è obsoleto"
     },
@@ -178,6 +196,18 @@
     },
     "notify.mdm.policyApplied.body": {
         "message": "La configurazione di NetBird è stata aggiornata dalla policy IT."
+    },
+    "notify.tunnel.full": {
+        "message": "Tutto il traffico ora passa attraverso {name}"
+    },
+    "notify.tunnel.split": {
+        "message": "Solo le destinazioni instradate passano attraverso NetBird"
+    },
+    "notify.tunnel.lost": {
+        "message": "Nessuna destinazione è instradata attraverso NetBird"
+    },
+    "notify.tunnel.title": {
+        "message": "Instradamento NetBird"
     },
     "common.cancel": {
         "message": "Annulla"

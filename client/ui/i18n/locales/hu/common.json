@@ -107,6 +107,24 @@
     "tray.menu.quit": {
         "message": "NetBird bezárása"
     },
+    "tray.tunnel.none": {
+        "message": "Alagút: nincs útvonal"
+    },
+    "tray.tunnel.split": {
+        "message": "Alagút: megosztott — {networks} hálózat, {ips} IP a következőn keresztül: {peer}"
+    },
+    "tray.tunnel.splitNoPeer": {
+        "message": "Alagút: megosztott — {networks} hálózat, {ips} IP"
+    },
+    "tray.tunnel.full": {
+        "message": "Alagút: minden forgalom a következőn keresztül: {name}"
+    },
+    "tray.menu.tunnelDomains": {
+        "message": "Irányított domainek"
+    },
+    "tray.tunnel.domainRow": {
+        "message": "{domain} — {ips} IP"
+    },
     "notify.daemonOutdated.title": {
         "message": "A NetBird szolgáltatás elavult"
     },
@@ -178,6 +196,18 @@
     },
     "notify.mdm.policyApplied.body": {
         "message": "A NetBird konfigurációt az IT-szabályzat frissítette."
+    },
+    "notify.tunnel.full": {
+        "message": "Most már minden forgalom a(z) {name} eszközön keresztül halad"
+    },
+    "notify.tunnel.split": {
+        "message": "Csak az útvonalválasztott célok haladnak át a NetBirdön"
+    },
+    "notify.tunnel.lost": {
+        "message": "Egyetlen cél sincs a NetBirdön keresztül irányítva"
+    },
+    "notify.tunnel.title": {
+        "message": "NetBird útvonalválasztás"
     },
     "common.cancel": {
         "message": "Mégse"

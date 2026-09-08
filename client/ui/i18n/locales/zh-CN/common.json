@@ -107,6 +107,24 @@
     "tray.menu.quit": {
         "message": "退出 NetBird"
     },
+    "tray.tunnel.none": {
+        "message": "隧道：无路由"
+    },
+    "tray.tunnel.split": {
+        "message": "隧道：分离 — {networks} 个网络，{ips} 个 IP，经由 {peer}"
+    },
+    "tray.tunnel.splitNoPeer": {
+        "message": "隧道：分离 — {networks} 个网络，{ips} 个 IP"
+    },
+    "tray.tunnel.full": {
+        "message": "隧道：所有流量经由 {name}"
+    },
+    "tray.menu.tunnelDomains": {
+        "message": "已路由的域名"
+    },
+    "tray.tunnel.domainRow": {
+        "message": "{domain} — {ips} 个 IP"
+    },
     "notify.daemonOutdated.title": {
         "message": "NetBird 服务版本过旧"
     },
@@ -178,6 +196,18 @@
     },
     "notify.mdm.policyApplied.body": {
         "message": "您的 NetBird 配置已根据 IT 策略更新。"
+    },
+    "notify.tunnel.full": {
+        "message": "所有流量现在都通过 {name}"
+    },
+    "notify.tunnel.split": {
+        "message": "只有已路由的目标才会经过 NetBird"
+    },
+    "notify.tunnel.lost": {
+        "message": "没有任何目标经过 NetBird 路由"
+    },
+    "notify.tunnel.title": {
+        "message": "NetBird 路由"
     },
     "common.cancel": {
         "message": "取消"

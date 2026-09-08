@@ -12,6 +12,7 @@ import (
 )
 
 const notifyIDDaemonOutdated = "netbird-daemon-outdated"
+const notifyIDTunnelMode = "netbird-tunnel-mode"
 
 // sendFn fits both NotificationService.SendNotification and SendNotificationWithActions.
 type sendFn func(notifications.NotificationOptions) error
