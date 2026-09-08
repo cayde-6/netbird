@@ -536,12 +536,14 @@ func (m *DefaultManager) GetSelectedClientRoutes() route.HAMap {
 	return m.routeSelector.FilterSelectedExitNodes(maps.Clone(m.clientRoutes))
 }
 
-// GetActiveClientRoutes returns the subset of selected client routes
-// that are currently reachable: the route's peer is Connected and is
-// the one actively carrying the route (not just an HA sibling).
+// GetActiveClientRoutes returns the routes as they are actually applied to
+// the system, including the split tunnel rewrite of a default route into
+// domain/prefix routes, filtered down to the subset that is currently
+// reachable: the route's peer is Connected and is the one actively carrying
+// the route (not just an HA sibling).
 func (m *DefaultManager) GetActiveClientRoutes() route.HAMap {
 	m.mux.Lock()
-	selected := m.routeSelector.FilterSelectedExitNodes(maps.Clone(m.clientRoutes))
+	selected := m.selectedRoutes(maps.Clone(m.clientRoutes))
 	recorder := m.statusRecorder
 	m.mux.Unlock()
 
